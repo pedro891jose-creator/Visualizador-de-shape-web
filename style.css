@@ -1,31 +1,1404 @@
-body { 
-  background-color: #f4f6f8; 
-  min-height: 100vh;
-  zoom: 90%; 
+:root {
+  --bg-page: #f1f5f9;
+  --bg-surface: #ffffff;
+  --bg-muted: #f8fafc;
+  --bg-hover: #f1f5f9;
+  --border-color: #e2e8f0;
+  --border-strong: #cbd5e1;
+
+  --text-main: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-soft: #eff6ff;
+
+  --topbar-h: 58px;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 }
 
-/* Hero/Banner de busca com sombra e destaque */
-.hero-search-box {
-  background: #ffffff;
-  border-radius: 8px;
-  padding: 1.5rem;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.08);
-  border: 1px solid #e2e8f0;
+body.dark-mode {
+  --bg-page: #0b1120;
+  --bg-surface: #111827;
+  --bg-muted: #182235;
+  --bg-hover: #1e293b;
+  --border-color: #1f2937;
+  --border-strong: #374151;
+
+  --text-main: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+
+  --primary: #3b82f6;
+  --primary-hover: #2563eb;
+  --primary-soft: rgba(59, 130, 246, 0.16);
 }
 
-#map-container {
-  height: 560px;
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100dvh;
+  max-height: 100dvh;
   width: 100%;
-  border-radius: 6px;
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-sans);
+  background-color: var(--bg-page);
+  color: var(--text-main);
+  overflow: hidden !important;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+}
+
+/* --------------------------------------------------------------------------
+   CABEÇALHO LIMPO
+   -------------------------------------------------------------------------- */
+.app-topbar {
+  height: var(--topbar-h);
+  min-height: var(--topbar-h);
+  flex-shrink: 0;
+  background-color: var(--bg-surface);
+  border-bottom: 1px solid var(--border-color);
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  position: relative;
+  z-index: 1000;
+}
+
+.topbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background-color: var(--primary-soft);
+  color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.brand-title {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.2;
+}
+
+.brand-subtitle {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.help-btn {
+  background-color: var(--bg-muted) !important;
+  border: 1px solid var(--border-strong) !important;
+  color: var(--text-main) !important;
+  border-radius: 7px;
+  font-weight: 500;
+  box-shadow: none !important;
+}
+
+.theme-toggle-btn {
+  border-radius: 7px;
+  font-weight: 500;
+  box-shadow: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   ÁREA PRINCIPAL: MAPA + PAINEL GUIADO
+   -------------------------------------------------------------------------- */
+.workstation-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: calc(100dvh - var(--topbar-h));
+  display: grid;
+  grid-template-columns: 1fr 430px;
   overflow: hidden;
 }
 
-#map { 
-  height: 100%; 
-  width: 100%; 
+.map-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  background-color: #0b1120;
+  overflow: hidden;
 }
 
-.table-container-scroll {
-  max-height: 320px;
+#map {
+  width: 100%;
+  height: 100%;
+}
+
+/* Legenda Simples e Direta sobre o Mapa */
+.map-simple-legend {
+  position: absolute;
+  bottom: 24px;
+  right: 14px;
+  z-index: 800;
+  background-color: rgba(255, 255, 255, 0.94);
+  color: #0f172a;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  border-radius: 8px;
+  padding: 7px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.73rem;
+  font-weight: 500;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.16);
+  backdrop-filter: blur(6px);
+}
+
+body.dark-mode .map-simple-legend {
+  background-color: rgba(17, 24, 39, 0.92);
+  color: #f1f5f9;
+  border-color: rgba(148, 163, 184, 0.22);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.swatch-lote {
+  border: 2px solid #2563eb;
+  background: transparent;
+}
+
+.swatch-uniao {
+  border: 1.5px solid #7e22ce;
+  background: rgba(168, 85, 247, 0.55);
+}
+
+.legend-line {
+  display: inline-block;
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+.line-lpm {
+  background-color: #ef4444;
+}
+
+.line-ltm {
+  background-color: #facc15;
+}
+
+/* --------------------------------------------------------------------------
+   PAINEL LATERAL GUIADO (3 PASSOS)
+   -------------------------------------------------------------------------- */
+.guided-sidebar {
+  background-color: var(--bg-page);
+  border-left: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.sidebar-scroll {
+  flex: 1;
   overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.step-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.step-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  margin-bottom: 14px;
+}
+
+.step-badge {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background-color: var(--primary);
+  color: #ffffff;
+  font-size: 0.76rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.step-badge.is-small-badge {
+  width: 20px;
+  height: 20px;
+  font-size: 0.7rem;
+}
+
+.step-title {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text-main);
+  margin: 0;
+  line-height: 1.25;
+}
+
+.step-desc {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin: 2px 0 0 0;
+  line-height: 1.35;
+}
+
+/* Área de Envio / Drag & Drop */
+.upload-box {
+  background-color: var(--bg-muted);
+  border: 1.5px dashed var(--border-strong);
+  border-radius: 10px;
+  padding: 12px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.upload-box.is-dragover {
+  border-color: var(--primary);
+  background-color: var(--primary-soft);
+}
+
+.upload-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.upload-main-btn {
+  background-color: var(--primary) !important;
+  border-color: var(--primary) !important;
+  color: #ffffff !important;
+  font-weight: 600;
+  border-radius: 7px;
+  height: 36px;
+  box-shadow: none !important;
+}
+
+.upload-main-btn:hover {
+  background-color: var(--primary-hover) !important;
+}
+
+.upload-sec-btn {
+  background-color: var(--bg-surface) !important;
+  border: 1px solid var(--border-strong) !important;
+  color: var(--text-main) !important;
+  font-weight: 500;
+  border-radius: 7px;
+  height: 36px;
+  box-shadow: none !important;
+}
+
+.upload-sec-btn:hover {
+  border-color: var(--primary) !important;
+  color: var(--primary) !important;
+}
+
+.upload-footer-row {
+  margin-top: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.upload-hint {
+  font-size: 0.71rem;
+  color: var(--text-muted);
+}
+
+/* Cartão de Resultado da Análise */
+.attr-btn {
+  background-color: var(--bg-muted) !important;
+  border: 1px solid var(--border-strong) !important;
+  color: var(--text-main) !important;
+  border-radius: 7px;
+  font-weight: 500;
+  box-shadow: none !important;
+}
+
+.result-summary-box {
+  background-color: var(--bg-muted);
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+}
+
+.result-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.result-value {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text-main);
+  line-height: 1.45;
+}
+
+/* Acordeão de Coordenadas */
+.vertices-accordion {
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+  overflow: hidden;
+}
+
+.vertices-summary {
+  list-style: none;
+  padding: 10px 12px;
+  background-color: var(--bg-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  user-select: none;
+}
+
+.vertices-summary::-webkit-details-marker {
+  display: none;
+}
+
+.vertices-accordion[open] .chevron-icon {
+  transform: rotate(180deg);
+}
+
+.chevron-icon {
+  font-size: 0.7rem;
+  transition: transform 0.15s ease;
+}
+
+.table-scroll-area {
+  max-height: 250px;
+  overflow-y: auto;
+  background-color: var(--bg-surface);
+}
+
+.vertices-table {
+  background-color: transparent !important;
+  color: var(--text-main) !important;
+  font-size: 0.74rem;
+  margin-bottom: 0 !important;
+}
+
+.vertices-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background-color: var(--bg-surface) !important;
+  color: var(--text-muted) !important;
+  font-size: 0.68rem;
+  font-weight: 600;
+  border-bottom: 1px solid var(--border-color) !important;
+  padding: 7px 8px !important;
+}
+
+.vertices-table tbody td {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.72rem;
+  color: var(--text-main) !important;
+  border-bottom: 1px solid var(--border-color) !important;
+  padding: 6px 8px !important;
+}
+
+.vertices-table tbody td:not(:first-child) {
+  text-align: right;
+}
+
+.vertices-table tbody td:first-child {
+  font-weight: 600;
+  color: var(--primary) !important;
+}
+
+.empty-table-cell {
+  font-family: var(--font-sans) !important;
+  text-align: center !important;
+  color: var(--text-muted) !important;
+  padding: 24px 14px !important;
+  line-height: 1.45;
+}
+
+/* --------------------------------------------------------------------------
+   RODAPÉ PASSO 3 (EXPORTAÇÃO)
+   -------------------------------------------------------------------------- */
+.sidebar-footer {
+  background-color: var(--bg-surface);
+  border-top: 1px solid var(--border-color);
+  padding: 12px 16px 14px 16px;
+  flex-shrink: 0;
+}
+
+.step-footer-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+.export-btn {
+  background-color: var(--primary) !important;
+  border-color: var(--primary) !important;
+  color: #ffffff !important;
+  font-weight: 600;
+  font-size: 0.85rem;
+  height: 40px;
+  border-radius: 8px;
+  box-shadow: none !important;
+}
+
+.export-btn:not(:disabled):hover {
+  background-color: var(--primary-hover) !important;
+}
+
+.export-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* --------------------------------------------------------------------------
+   MODAIS (AJUDA E TABELA DE DADOS)
+   -------------------------------------------------------------------------- */
+.modal {
+  z-index: 9999 !important;
+}
+.modal-card-head,
+.modal-card-foot {
+  background-color: var(--bg-muted);
+  border-color: var(--border-color);
+}
+
+.modal-card-title {
+  color: var(--text-main);
+}
+
+.help-modal-card {
+  width: min(520px, 92vw);
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+}
+
+.modal-card-body {
+  background-color: var(--bg-surface);
+  color: var(--text-main);
+  margin-bottom: 0 !important;
+}
+
+.modal-card-body .content {
+  color: var(--text-main);
+}
+
+.modal-card-body .content strong {
+  color: var(--text-main);
+}
+
+.modal-card-body code {
+  background-color: var(--bg-muted);
+  color: var(--primary);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+
+.attr-modal-card {
+  width: min(900px, 94vw);
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+}
+
+.attr-table-container {
+  max-height: 52vh;
+  overflow: auto;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+}
+
+.attr-table {
+  background-color: transparent !important;
+  color: var(--text-main) !important;
+  font-size: 0.78rem;
+}
+
+.attr-table thead th {
+  position: sticky;
+  top: 0;
+  background-color: var(--bg-muted) !important;
+  color: var(--text-secondary) !important;
+  border-bottom: 1px solid var(--border-color) !important;
+  white-space: nowrap;
+}
+
+.attr-table tbody td {
+  color: var(--text-main) !important;
+  border-bottom: 1px solid var(--border-color) !important;
+  max-width: 240px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.attr-table tbody tr:hover {
+  background-color: var(--bg-hover) !important;
+}
+
+/* Responsividade */
+@media (max-width: 960px) {
+  html,
+  body {
+    overflow: auto;
+  }
+
+  .brand-subtitle {
+    display: none;
+  }
+
+  .workstation-grid {
+    height: auto;
+    grid-template-columns: 1fr;
+    grid-template-rows: 50vh auto;
+  }
+
+  .guided-sidebar {
+    border-left: none;
+    border-top: 1px solid var(--border-color);
+  }
+}
+
+
+/* --------------------------------------------------------------------------
+   BOTÕES DUPLOS NO RODAPÉ (MEMORIAL + PLANTA A4)
+   -------------------------------------------------------------------------- */
+.footer-export-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.export-map-btn {
+  background-color: var(--bg-muted) !important;
+  border: 1px solid var(--border-strong) !important;
+  color: var(--text-main) !important;
+  font-weight: 600;
+  font-size: 0.82rem;
+  height: 40px;
+  border-radius: 8px;
+  box-shadow: none !important;
+}
+
+.export-map-btn:not(:disabled):hover {
+  border-color: var(--primary) !important;
+  color: var(--primary) !important;
+  background-color: var(--primary-soft) !important;
+}
+
+.export-map-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* --------------------------------------------------------------------------
+   VISUALIZAÇÃO INTEGRADA DA PRANCHA A4 (DENTRO DA PÁGINA, SEM TELA CHEIA)
+   -------------------------------------------------------------------------- */
+.workstation-grid.is-hidden-view {
+  display: none !important;
+}
+
+.planta-page-view {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: calc(100dvh - var(--topbar-h));
+  display: none;
+  flex-direction: column;
+  background-color: var(--bg-page);
+  overflow: hidden;
+}
+
+.planta-page-view.is-active {
+  display: flex;
+}
+
+.planta-bar {
+  height: 46px;
+  min-height: 46px;
+  padding: 0 20px;
+  background-color: var(--bg-surface);
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.planta-bar-left,
+.planta-bar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.planta-bar-tip {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.planta-back-btn,
+.planta-tool-btn {
+  background-color: var(--bg-muted) !important;
+  border: 1px solid var(--border-strong) !important;
+  color: var(--text-main) !important;
+  font-weight: 500;
+  border-radius: 7px;
+  box-shadow: none !important;
+}
+
+.planta-back-btn:hover,
+.planta-tool-btn:hover {
+  border-color: var(--primary) !important;
+  color: var(--primary) !important;
+}
+
+.planta-scale-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.planta-scale-control .select select {
+  background-color: var(--bg-muted);
+  border-color: var(--border-strong);
+  color: var(--text-main);
+  border-radius: 7px;
+}
+
+@media (max-width: 900px) {
+  .planta-bar-tip {
+    display: none;
+  }
+}
+
+.planta-preview-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.planta-scale-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: center center;
+}
+
+/* FOLHA A4 PAISAGEM (297mm x 210mm) — DIMENSÃO REAL EXATA */
+.planta-a4-sheet {
+  width: 297mm;
+  height: 210mm;
+  min-width: 297mm;
+  min-height: 210mm;
+  background-color: #ffffff;
+  color: #0f172a;
+  border: 2px solid #0f172a;
+  box-shadow: 0 6px 22px rgba(15, 23, 42, 0.16);
+  display: grid;
+  grid-template-columns: 1fr 295px;
+  padding: 6px;
+  gap: 6px;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  position: relative;
+  flex-shrink: 0;
+}
+
+/* Campos editáveis diretamente no carimbo */
+.stamp-editable {
+  border-radius: 2px;
+  padding: 0 3px;
+  border-bottom: 1px dashed rgba(37, 99, 235, 0.45);
+  outline: none;
+  cursor: text;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.stamp-editable:hover {
+  background-color: #eff6ff;
+  border-bottom-color: #2563eb;
+}
+
+.stamp-editable:focus {
+  background-color: #dbeafe;
+  border-bottom: 1px solid #2563eb;
+  box-shadow: 0 0 0 1px #3b82f6;
+}
+
+/* Coluna Esquerda: Moldura de Coordenadas + Mapa */
+.a4-map-column {
+  position: relative;
+  border: 1.5px solid #0f172a;
+  background-color: #ffffff;
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+}
+
+.a4-map-viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border: 1.2px solid #0f172a;
+  overflow: hidden;
+  background-color: #e2e8f0;
+}
+
+#planta-main-map {
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+.planta-utm-grid-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 450;
+}
+
+/* Réguas de Coordenadas UTM nas 4 bordas */
+.a4-coord-strip {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  height: 22px;
+  pointer-events: none;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: #1e293b;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.a4-coord-top {
+  top: 0;
+}
+
+.a4-coord-bottom {
+  bottom: 0;
+}
+
+.a4-coord-label-h {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+}
+
+.a4-coord-strip-v {
+  position: absolute;
+  top: 22px;
+  bottom: 22px;
+  width: 24px;
+  pointer-events: none;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: #1e293b;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.a4-coord-left {
+  left: 0;
+}
+
+.a4-coord-right {
+  right: 0;
+}
+
+.a4-coord-label-v-left {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-90deg);
+  white-space: nowrap;
+}
+
+.a4-coord-label-v-right {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(90deg);
+  white-space: nowrap;
+}
+
+/* Rótulos de Ruas no Mapa A4 (centralizados no ponto como no Google Maps) */
+.planta-street-label {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  overflow: visible !important;
+}
+
+.planta-street-label-text {
+  display: inline-block;
+  transform: translate(-50%, -50%);
+  color: #0f172a;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  text-align: center;
+  text-shadow:
+    -1.4px -1.4px 0 rgba(255, 255, 255, 0.96),
+     1.4px -1.4px 0 rgba(255, 255, 255, 0.96),
+    -1.4px  1.4px 0 rgba(255, 255, 255, 0.96),
+     1.4px  1.4px 0 rgba(255, 255, 255, 0.96),
+     0px    1px   4px rgba(255, 255, 255, 0.92);
+}
+
+/* Escala Gráfica no Canto Inferior Esquerdo */
+.planta-scalebar {
+  position: absolute;
+  bottom: 12px;
+  left: 14px;
+  z-index: 480;
+  pointer-events: none;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: #0f172a;
+  background-color: rgba(255, 255, 255, 0.92);
+  padding: 3px 6px 4px 6px;
+  border-radius: 3px;
+  border: 1px solid rgba(15, 23, 42, 0.35);
+}
+
+.scalebar-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 9.5px;
+  font-weight: 600;
+  margin-bottom: 2px;
+  text-shadow: 0 0 3px #ffffff, 0 0 3px #ffffff;
+}
+
+.scalebar-blocks {
+  display: flex;
+  height: 6px;
+  border: 1px solid #0f172a;
+  background-color: #ffffff;
+  border-radius: 1px;
+  overflow: hidden;
+}
+
+.scalebar-blocks span {
+  flex: 1;
+  height: 100%;
+}
+
+.scalebar-blocks .sb-black {
+  background-color: #0f172a;
+}
+
+.scalebar-blocks .sb-white {
+  background-color: #ffffff;
+}
+
+/* Coluna Direita: Carimbo Técnico SPU */
+.a4-stamp-column {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  height: 100%;
+}
+
+.stamp-box {
+  border: 1.4px solid #0f172a;
+  background-color: #ffffff;
+  color: #0f172a;
+  padding: 5px 7px;
+}
+
+.stamp-row-split {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0;
+}
+
+.stamp-processo {
+  padding: 5px 7px;
+  font-size: 9.5px;
+  flex: 1;
+}
+
+.stamp-prancha {
+  border-left: 1.4px solid #0f172a;
+  padding: 5px 8px;
+  font-size: 8.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.stamp-dados {
+  font-size: 8.2px;
+  line-height: 1.18;
+  padding: 4px 7px;
+}
+
+.stamp-section-title {
+  font-size: 9px;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+
+.stamp-dados-text {
+  display: block;
+  margin: 0;
+  min-height: 22px;
+  line-height: 1.18;
+  text-align: left;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.stamp-srs {
+  text-align: center;
+  font-size: 7.3px;
+  font-weight: 700;
+  line-height: 1.3;
+  padding: 5px 6px;
+}
+
+.stamp-institucional {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+}
+
+.spu-logo-lockup {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1;
+}
+
+.spu-acronym {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #0f172a;
+}
+
+.spu-subname {
+  font-size: 5.5px;
+  font-weight: 700;
+  line-height: 1.15;
+  margin-top: 2px;
+}
+
+.mgi-name {
+  font-size: 6.7px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  flex: 1;
+}
+
+.stamp-date-scale {
+  font-size: 9px;
+}
+
+.stamp-date-cell {
+  padding: 5px 7px;
+  flex: 1;
+}
+
+.stamp-scale-cell {
+  border-left: 1.4px solid #0f172a;
+  padding: 5px 8px;
+  font-size: 10px;
+}
+
+.stamp-tech-north {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 8px;
+}
+
+.stamp-tech-value {
+  font-size: 9px;
+  margin-top: 5px;
+}
+
+.stamp-north-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stamp-legend {
+  padding: 5px 8px;
+}
+
+.stamp-legend-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3.5px;
+  font-size: 8.2px;
+}
+
+.stamp-legend-list li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stamp-legend-list li span:last-child {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sl-sym {
+  display: inline-block;
+  width: 14px;
+  flex-shrink: 0;
+}
+
+.sl-poly {
+  height: 10px;
+  border: 1.8px solid;
+  border-radius: 1.5px;
+}
+
+.sl-line {
+  height: 2.5px;
+  border-radius: 1px;
+}
+
+.sl-point {
+  width: 8px;
+  height: 8px;
+  margin: 0 3px;
+  border-radius: 50%;
+  border: 1.5px solid;
+}
+
+.stamp-location {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 118px;
+  padding: 4px 6px 6px 6px;
+}
+
+.stamp-location-title {
+  font-size: 9px;
+  font-weight: 700;
+  margin-bottom: 3px;
+  letter-spacing: 0.02em;
+}
+
+.planta-inset-map {
+  flex: 1;
+  width: 100%;
+  border: 1.2px solid #0f172a;
+  background-color: #e2e8f0;
+}
+
+/* --------------------------------------------------------------------------
+   IMPRESSÃO NATIVA A4 PAISAGEM (PÁGINA ÚNICA EXATA)
+   -------------------------------------------------------------------------- */
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 0;
+  }
+
+  html,
+  body {
+    width: 297mm !important;
+    height: 209.5mm !important;
+    max-height: 209.5mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    display: block !important;
+    background: #ffffff !important;
+  }
+
+  body > *:not(#modal-planta-a4),
+  .planta-bar {
+    display: none !important;
+  }
+
+  #modal-planta-a4,
+  #modal-planta-a4 .planta-preview-stage,
+  #modal-planta-a4 .planta-scale-wrapper {
+    position: relative !important;
+    inset: auto !important;
+    display: block !important;
+    width: 297mm !important;
+    height: 209.5mm !important;
+    min-width: 297mm !important;
+    min-height: 209.5mm !important;
+    max-width: 297mm !important;
+    max-height: 209.5mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    transform: none !important;
+    overflow: hidden !important;
+    background: #ffffff !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  #planta-a4-sheet {
+    position: relative !important;
+    left: auto !important;
+    top: auto !important;
+    width: 297mm !important;
+    height: 209.5mm !important;
+    min-width: 297mm !important;
+    min-height: 209.5mm !important;
+    max-height: 209.5mm !important;
+    margin: 0 !important;
+    padding: 6px !important;
+    box-shadow: none !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .no-print-badge {
+    display: none !important;
+  }
+
+  .stamp-editable,
+  .stamp-editable:hover,
+  .stamp-editable:focus {
+    background: transparent !important;
+    border-bottom: none !important;
+    box-shadow: none !important;
+  }
+
+  #planta-a4-sheet .leaflet-tile {
+    opacity: 1 !important;
+    transition: none !important;
+  }
+
+  #planta-main-map,
+  #planta-inset-map {
+    width: 100% !important;
+    height: 100% !important;
+  }
+
+  #planta-main-map .leaflet-control-container,
+  #planta-inset-map .leaflet-control-container {
+    display: none !important;
+  }
+}
+
+/* Dica discreta de interação sobre o mapa principal */
+.map-interaction-pill {
+  position: absolute;
+  top: 12px;
+  left: 54px;
+  z-index: 800;
+  background-color: rgba(255, 255, 255, 0.92);
+  color: #1e293b;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 0.72rem;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.12);
+  pointer-events: none;
+  backdrop-filter: blur(6px);
+}
+
+.map-interaction-pill i {
+  color: var(--primary);
+  font-size: 0.74rem;
+}
+
+body.dark-mode .map-interaction-pill {
+  background-color: rgba(17, 24, 39, 0.9);
+  color: #e2e8f0;
+  border-color: rgba(148, 163, 184, 0.22);
+}
+
+@media (max-width: 768px) {
+  .map-interaction-pill {
+    display: none;
+  }
+}
+
+/* Chips visuais na barra da Prancha A4 indicando o que é editável */
+.planta-hints-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.planta-hint-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.73rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background-color: var(--bg-muted);
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+
+.planta-hint-chip i {
+  color: var(--primary);
+  font-size: 0.7rem;
+}
+
+@media (max-width: 1120px) {
+  .planta-hints-row {
+    display: none;
+  }
+}
+
+/* Etiqueta discreta dentro do quadro do mapa A4 (oculta na impressão) */
+.a4-canvas-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 490;
+  background-color: rgba(255, 255, 255, 0.92);
+  color: #1e293b;
+  border: 1px solid rgba(15, 23, 42, 0.2);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 9.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14);
+  pointer-events: none;
+}
+
+.a4-canvas-badge i {
+  color: #2563eb;
+}
+
+.stamp-location-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 3px;
+}
+
+.stamp-location-header .stamp-location-title {
+  margin-bottom: 0;
+}
+
+.stamp-location-hint {
+  font-size: 7.5px;
+  font-weight: 500;
+  color: #64748b;
+}
+
+/* Rótulos de ruas arrastáveis e editáveis no mapa A4 */
+.planta-street-label {
+  cursor: grab !important;
+  pointer-events: auto !important;
+  padding: 1px 4px;
+  border-radius: 3px;
+  transition: background-color 0.12s ease, outline 0.12s ease;
+}
+
+.planta-street-label:hover {
+  background-color: rgba(255, 255, 255, 0.88) !important;
+  outline: 1.5px dashed #2563eb;
+}
+
+.planta-street-label:active {
+  cursor: grabbing !important;
 }
