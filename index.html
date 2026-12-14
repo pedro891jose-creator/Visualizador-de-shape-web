@@ -3,176 +3,447 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>GeoPatrimônio SPU - Consulta de Lotes & Memoriais</title>
-  
-  <!-- Bulma CSS Framework -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
-  <!-- FontAwesome (Ícones) -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <title>GeoPatrimônio SPU — Consulta de Terrenos da União</title>
+
+  <!-- Tipografia Limpa e Legível -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Bulma CSS & Ícones -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@1.0.2/css/bulma.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
   <!-- Leaflet CSS -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
   <!-- Estilos Customizados -->
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-
-  <!-- Navbar -->
-  <nav class="navbar is-link mb-4" role="navigation">
-    <div class="container">
-      <div class="navbar-brand">
-        <a class="navbar-item has-text-weight-bold is-size-5" href="#">
-          <i class="fa-solid fa-map-location-dot mr-2"></i> GeoPatrimônio SPU
-        </a>
+  <!-- Cabeçalho Simples e Limpo -->
+  <header class="app-topbar">
+    <div class="topbar-brand">
+      <div class="brand-mark" aria-hidden="true">
+        <i class="fa-solid fa-map-location-dot"></i>
       </div>
-      <div class="navbar-end">
-        <div class="navbar-item">
-          <span class="tag is-info is-light">SIRGAS 2000 / UTM 25S</span>
-        </div>
+      <div>
+        <div class="brand-title">GeoPatrimônio SPU</div>
+        <div class="brand-subtitle">Consulta de Terrenos da União e Memorial Descritivo · João Pessoa/PB</div>
       </div>
     </div>
-  </nav>
 
-  <div class="container px-4">
-    
-    <!-- PAINEL DE BUSCA EM DESTAQUE -->
-    <div class="hero-search-box mb-5">
-      <label class="label is-medium has-text-link">
-        <i class="fa-solid fa-magnifying-glass-location mr-2"></i> Consultar Lote da União
-      </label>
-      <div class="field has-addons">
-        <div class="control is-expanded has-icons-left">
-          <input 
-            class="input is-medium" 
-            type="text" 
-            id="input-busca" 
-            placeholder="Digite o ID/FID do lote..."
-            onkeypress="if(event.key === 'Enter') buscarPorTermo()"
-          >
-          <span class="icon is-medium is-left">
-            <i class="fa-solid fa-search"></i>
-          </span>
-        </div>
-        <div class="control">
-          <button class="button is-link is-medium px-5" onclick="buscarPorTermo()">
-            <span class="has-text-weight-bold">Pesquisar</span>
-          </button>
-        </div>
-      </div>
-      <p class="help is-size-7 has-text-grey">
-      ℹ️ Após a pesquisa, o polígono do lote será automaticamente localizado e destacado em azul no mapa de satélite abaixo.
-      </p>
+    <div class="topbar-actions">
+      <button type="button" class="button is-small is-light help-btn" onclick="document.getElementById('modal-ajuda').classList.add('is-active')">
+        <span class="icon is-small"><i class="fa-regular fa-circle-question"></i></span>
+        <span>Como usar</span>
+      </button>
+
+      <button id="btn-tema-escuro" type="button" class="button is-small is-dark theme-toggle-btn" onclick="alternarModoEscuro()">
+        <span class="icon is-small"><i id="icone-tema" class="fa-solid fa-moon"></i></span>
+        <span id="texto-tema">Modo Escuro</span>
+      </button>
     </div>
+  </header>
 
-    <!-- CONTEÚDO PRINCIPAL (MAPA E DETALHES) -->
-    <div class="columns">
-      
-      <!-- LADO ESQUERDO: MAPA INTERATIVO -->
-      <div class="column is-7">
-        <div class="card">
-          <header class="card-header">
-            <p class="card-header-title">
-              <span class="icon mr-2"><i class="fa-solid fa-earth-americas"></i></span>
-              Visualização Espacial
-            </p>
-          </header>
-          <div class="card-content p-2">
-            <div id="map-container">
-              <div id="map"></div>
+  <!-- Área Principal: Mapa à Esquerda + Guia Passo a Passo à Direita -->
+  <main id="main-workstation" class="workstation-grid">
+    <!-- Mapa -->
+    <section class="map-stage" aria-label="Mapa Interativo">
+      <div id="map"></div>
+
+      <!-- Dica discreta de interação no mapa principal -->
+      <div class="map-interaction-pill" aria-hidden="true">
+        <i class="fa-solid fa-hand-pointer"></i>
+        <span>Arraste para mover · Role para zoom · Clique nos vértices para ver coordenadas</span>
+      </div>
+
+      <!-- Legenda Visual Simples no Canto Inferior Direito do Mapa -->
+      <div class="map-simple-legend" aria-label="Legenda do mapa">
+        <span class="legend-item"><i class="legend-swatch swatch-lote"></i> Seu terreno</span>
+        <span class="legend-item"><i class="legend-swatch swatch-uniao"></i> Área da União</span>
+        <span class="legend-item"><i class="legend-line line-lpm"></i> Linha LPM</span>
+        <span class="legend-item"><i class="legend-line line-ltm"></i> Linha LTM</span>
+      </div>
+    </section>
+
+    <!-- Painel Guiado em 3 Passos -->
+    <aside class="guided-sidebar" aria-label="Painel de Consulta">
+      <div class="sidebar-scroll">
+
+        <!-- PASSO 1: ENVIAR ARQUIVO -->
+        <div class="step-card">
+          <div class="step-header">
+            <span class="step-badge">1</span>
+            <div>
+              <h2 class="step-title">Envie o arquivo do terreno</h2>
+              <p class="step-desc">Arraste o arquivo para cá ou escolha uma das opções abaixo.</p>
             </div>
           </div>
-        </div>
-      </div>
 
-      <!-- LADO DIREITO: INFORMAÇÕES E VÉRTICES -->
-      <div class="column is-5">
-        
-        <!-- Card de Informações Cadastrais -->
-        <div class="card mb-4">
-          <header class="card-header">
-            <p class="card-header-title has-text-link" id="txt-nome-lote">
-              Selecione um lote
-            </p>
-          </header>
-          <div class="card-content">
-            <div class="columns is-multiline is-mobile">
-              <div class="column is-6">
-                <p class="heading">CODIGO DO LOTE</p>
-                <p class="title is-6" id="txt-rip">-</p>
-              </div>
-              <div class="column is-6">
-                <p class="heading">Área Total</p>
-                <p class="title is-6 has-text-link" id="txt-area">0 m²</p>
-              </div>
-              <div class="column is-6">
-<p class="heading">ENDEREÇO</p>
-<p class="title is-6" id="txt-proprietario">União Federal</p>
-              </div>
-              <div class="column is-6">
-                <p class="heading">UF / Município</p>
-                <p class="subtitle is-6">PB / João Pessoa</p>
-              </div>
+          <div id="upload-dropzone" class="upload-box">
+            <div class="upload-buttons">
+              <label class="button is-link is-small is-fullwidth upload-main-btn" for="input-gpkg">
+                <span class="icon is-small"><i class="fa-solid fa-file-arrow-up"></i></span>
+                <span id="lbl-gpkg">Enviar .GPKG</span>
+              </label>
+              <input id="input-gpkg" type="file" accept=".gpkg" multiple class="is-hidden">
+
+              <label class="button is-light is-small is-fullwidth upload-sec-btn" for="input-shp">
+                <span class="icon is-small"><i class="fa-solid fa-file-zipper"></i></span>
+                <span id="lbl-shp">Enviar .SHP / .ZIP</span>
+              </label>
+              <input id="input-shp" type="file" accept=".zip,.shp,.shx,.dbf,.prj,.cpg" multiple class="is-hidden">
+            </div>
+
+            <div class="upload-footer-row">
+              <span class="upload-hint">Sistema automático: SIRGAS 2000 (UTM 25S)</span>
+              <button id="btn-limpar-camadas" type="button" class="button is-ghost is-small has-text-danger px-2 py-0 is-hidden" onclick="limparTodasCamadasVetoriais()">
+                <span class="icon is-small"><i class="fa-solid fa-trash-can"></i></span>
+                <span>Limpar tudo</span>
+              </button>
             </div>
           </div>
         </div>
 
-        <!-- Card da Tabela de Vértices UTM -->
-        <div class="card">
-          <header class="card-header">
-            <p class="card-header-title">
-              <span class="icon mr-2"><i class="fa-solid fa-draw-polygon"></i></span>
-              Quadro de Vértices UTM
-            </p>
-          </header>
-          <div class="card-content p-0">
-            <div class="table-container-scroll">
-              <table class="table is-fullwidth is-striped is-hoverable is-narrow">
+        <!-- PASSO 2: RESULTADO DA ANÁLISE -->
+        <div class="step-card">
+          <div class="step-header is-justify-content-space-between">
+            <div class="is-flex is-align-items-center" style="gap: 10px;">
+              <span class="step-badge">2</span>
+              <div>
+                <h2 class="step-title">Resultado da verificação</h2>
+                <p id="txt-nome-lote" class="step-desc">Nenhum imóvel carregado</p>
+              </div>
+            </div>
+
+            <button id="btn-tabela-atributos" type="button" class="button is-small is-light attr-btn" onclick="abrirTabelaAtributos()" disabled title="Ver dados tabulares do arquivo">
+              <span class="icon is-small"><i class="fa-solid fa-list-ul"></i></span>
+              <span>Dados</span>
+            </button>
+          </div>
+
+          <div class="result-summary-box">
+            <div class="result-label">Medição de Área e Sobreposição</div>
+            <div id="txt-area" class="result-value">0,00 m²</div>
+          </div>
+
+          <!-- Lista de Coordenadas / Vértices (recolhível para não poluir) -->
+          <details class="vertices-accordion" open>
+            <summary class="vertices-summary">
+              <span><i class="fa-solid fa-location-crosshairs mr-1"></i> Coordenadas dos vértices (P1..Pn)</span>
+              <i class="fa-solid fa-chevron-down chevron-icon"></i>
+            </summary>
+
+            <div class="table-scroll-area">
+              <table class="table is-fullwidth is-hoverable is-narrow vertices-table">
                 <thead>
                   <tr>
-                    <th>Pt</th>
-                    <th>Este (X)</th>
-                    <th>Norte (Y)</th>
-                    <th>Dist (m)</th>
-                    <th>Az (°)</th>
+                    <th>Ponto</th>
+                    <th class="has-text-right">Este (X)</th>
+                    <th class="has-text-right">Norte (Y)</th>
+                    <th class="has-text-right">Dist. (m)</th>
+                    <th class="has-text-right">Azimute</th>
                   </tr>
                 </thead>
                 <tbody id="tbody-vertices">
                   <tr>
-                    <td colspan="5" class="has-text-centered has-text-grey py-4">
-                      Nenhum lote selecionado.
+                    <td colspan="5" class="empty-table-cell">
+                      Envie o arquivo do terreno acima para calcular automaticamente as coordenadas e a área.
                     </td>
                   </tr>
                 </tbody>
               </table>
             </div>
-          </div>
-          <div class="card-footer p-3">
-            <button id="btn-exportar" class="button is-link is-fullwidth" disabled onclick="gerarMemorialDocx()">
-              <span class="icon"><i class="fa-solid fa-file-word"></i></span>
-              <span>Gerar Memorial Descritivo (.DOCX)</span>
-            </button>
-          </div>
+          </details>
         </div>
 
       </div>
 
+      <!-- PASSO 3: GERAR DOCUMENTOS (FIXO NO RODAPÉ) -->
+      <div class="sidebar-footer">
+        <div class="step-footer-label">
+          <span class="step-badge is-small-badge">3</span>
+          <span>Gerar documentos prontos para impressão</span>
+        </div>
+        <div class="footer-export-grid">
+          <button id="btn-exportar" type="button" class="button is-link is-fullwidth export-btn" onclick="gerarMemorialDocx()" disabled>
+            <span class="icon is-small"><i class="fa-regular fa-file-word"></i></span>
+            <span>Memorial (.DOCX)</span>
+          </button>
+          <button id="btn-gerar-planta" type="button" class="button is-light is-fullwidth export-map-btn" onclick="abrirGeradorPlantaA4()" disabled>
+            <span class="icon is-small"><i class="fa-solid fa-map"></i></span>
+            <span>Planta / Mapa (A4)</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Visualização Integrada da Prancha A4 (Dentro da Página, Sem Tela Cheia) -->
+  <section id="modal-planta-a4" class="planta-page-view" aria-label="Visualização da Prancha A4">
+    <!-- Barra Simples no Topo da Área de Trabalho -->
+    <div class="planta-bar">
+      <div class="planta-bar-left">
+        <button type="button" class="button is-small planta-back-btn" onclick="fecharGeradorPlantaA4()">
+          <span class="icon is-small"><i class="fa-solid fa-arrow-left"></i></span>
+          <span>Voltar</span>
+        </button>
+
+        <div class="planta-hints-row" aria-label="O que você pode ajustar na prancha">
+          <span class="planta-hint-chip"><i class="fa-solid fa-up-down-left-right"></i> Arraste ou dê zoom no mapa</span>
+          <span class="planta-hint-chip"><i class="fa-solid fa-pen"></i> Clique nos textos tracejados para editar</span>
+        </div>
+      </div>
+
+      <div class="planta-bar-right">
+        <button type="button" class="button is-small planta-tool-btn" onclick="recentrarMapaPlantaA4()" title="Centralizar o terreno novamente no quadro">
+          <span class="icon is-small"><i class="fa-solid fa-crosshairs"></i></span>
+          <span>Centralizar</span>
+        </button>
+
+        <div class="planta-scale-control">
+          <label for="planta-select-escala">Escala:</label>
+          <div class="select is-small">
+            <select id="planta-select-escala" onchange="aplicarEscalaPlantaA4()">
+              <option value="auto" selected>Automática</option>
+              <option value="250">1:250</option>
+              <option value="350">1:350</option>
+              <option value="500">1:500</option>
+              <option value="750">1:750</option>
+              <option value="1000">1:1.000</option>
+              <option value="2000">1:2.000</option>
+              <option value="5000">1:5.000</option>
+            </select>
+          </div>
+        </div>
+
+        <button id="btn-buscar-ruas" type="button" class="button is-small planta-tool-btn" onclick="buscarNomesRuasPlantaA4()" title="Carregar nomes das ruas próximas no mapa">
+          <span class="icon is-small"><i class="fa-solid fa-road"></i></span>
+          <span>Ruas</span>
+        </button>
+
+        <button type="button" class="button is-small planta-tool-btn" onclick="adicionarRotuloRuaPrompt()" title="Inserir um texto ou nome de rua arrastável no mapa">
+          <span class="icon is-small"><i class="fa-solid fa-font"></i></span>
+          <span>+ Texto no Mapa</span>
+        </button>
+
+        <button type="button" class="button is-small is-link has-text-weight-semibold" onclick="imprimirPlantaA4()">
+          <span class="icon is-small"><i class="fa-solid fa-print"></i></span>
+          <span>Imprimir / PDF</span>
+        </button>
+      </div>
     </div>
 
+    <!-- Área Central com a Folha A4 Ajustada à Tela -->
+    <div id="planta-preview-stage" class="planta-preview-stage">
+      <div id="planta-scale-wrapper" class="planta-scale-wrapper">
+        <div id="planta-a4-sheet" class="planta-a4-sheet">
+          <!-- COLUNA ESQUERDA: MAPA COM GRADE UTM E COORDENADAS NAS BORDAS -->
+          <div class="a4-map-column">
+            <div id="a4-coord-top" class="a4-coord-strip a4-coord-top"></div>
+            <div id="a4-coord-bottom" class="a4-coord-strip a4-coord-bottom"></div>
+            <div id="a4-coord-left" class="a4-coord-strip-v a4-coord-left"></div>
+            <div id="a4-coord-right" class="a4-coord-strip-v a4-coord-right"></div>
+
+            <div class="a4-map-viewport">
+              <div id="planta-main-map"></div>
+              <svg id="planta-utm-grid-svg" class="planta-utm-grid-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+
+              <!-- Etiqueta discreta (não sai na impressão) indicando que o mapa é interativo -->
+              <div class="a4-canvas-badge no-print-badge">
+                <i class="fa-solid fa-hand"></i> Mapa interativo: arraste para enquadrar · role para zoom
+              </div>
+
+              <!-- Escala Gráfica no Canto Inferior Esquerdo -->
+              <div id="planta-scalebar" class="planta-scalebar">
+                <div class="scalebar-labels">
+                  <span id="sb-lbl-0">10</span>
+                  <span id="sb-lbl-1">0</span>
+                  <span id="sb-lbl-2">10</span>
+                  <span id="sb-lbl-3">20 m</span>
+                </div>
+                <div class="scalebar-blocks">
+                  <span class="sb-black"></span>
+                  <span class="sb-white"></span>
+                  <span class="sb-black"></span>
+                  <span class="sb-white"></span>
+                  <span class="sb-black"></span>
+                  <span class="sb-white"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- COLUNA DIREITA: CARIMBO TÉCNICO SPU / MGI (EDIÇÃO DIRETA NA PRANCHA) -->
+          <div class="a4-stamp-column">
+            <!-- Bloco 1: Processo + Prancha A4 -->
+            <div class="stamp-box stamp-row-split">
+              <div class="stamp-processo">
+                <strong>Processo:</strong>
+                <span id="out-planta-processo" class="stamp-editable" contenteditable="true" spellcheck="false">19739.065641/2026-51</span>
+              </div>
+              <div class="stamp-prancha">Prancha A4</div>
+            </div>
+
+            <!-- Bloco 2: Dados do projeto -->
+            <div class="stamp-box stamp-dados">
+              <div class="stamp-section-title">Dados do projeto</div>
+              <p id="out-planta-dados" class="stamp-dados-text stamp-editable" contenteditable="true" spellcheck="false"></p>
+            </div>
+
+            <!-- Bloco 3: Sistema de Coordenadas -->
+            <div class="stamp-box stamp-srs">
+              PLANTA GEORREFERENCIADA · SISTEMA DE COORDENADAS<br>
+              UTM SIRGAS 2000 / FUSO 25S (EPSG:31985)
+            </div>
+
+            <!-- Bloco 4: Identidade Institucional SPU / MGI -->
+            <div class="stamp-box stamp-institucional">
+              <div class="spu-logo-lockup">
+                <div class="spu-acronym">SPU</div>
+                <div class="spu-subname">SECRETARIA DO<br>PATRIMÔNIO<br>DA UNIÃO</div>
+              </div>
+              <div class="mgi-name">
+                MINISTÉRIO DA GESTÃO E DA INOVAÇÃO<br>EM SERVIÇOS PÚBLICOS
+              </div>
+            </div>
+
+            <!-- Bloco 5: Data e Escala -->
+            <div class="stamp-box stamp-row-split stamp-date-scale">
+              <div class="stamp-date-cell">
+                <strong>Data:</strong>
+                <span id="out-planta-data" class="stamp-editable" contenteditable="true" spellcheck="false">14/12/2026</span>
+              </div>
+              <div class="stamp-scale-cell">
+                <strong>Escala:</strong> <span id="out-planta-escala">1/350</span>
+              </div>
+            </div>
+
+            <!-- Bloco 6: Área Técnica + Rosa dos Ventos -->
+            <div class="stamp-box stamp-tech-north">
+              <div class="stamp-tech-cell">
+                <div class="stamp-section-title">Área Técnica</div>
+                <div id="out-planta-area-tecnica" class="stamp-tech-value stamp-editable" contenteditable="true" spellcheck="false">SECAP/SPU-PB/MGI</div>
+              </div>
+              <div class="stamp-north-cell" aria-label="Norte Geográfico">
+                <svg viewBox="0 0 100 100" width="54" height="54">
+                  <circle cx="50" cy="50" r="30" fill="none" stroke="#000" stroke-width="2.5"/>
+                  <circle cx="50" cy="50" r="23" fill="none" stroke="#000" stroke-width="1.2"/>
+                  <polygon points="50,12 56,44 50,50 44,44" fill="#000"/>
+                  <polygon points="50,88 56,56 50,50 44,56" fill="#fff" stroke="#000" stroke-width="1.5"/>
+                  <polygon points="88,50 56,44 50,50 56,56" fill="#000"/>
+                  <polygon points="12,50 44,44 50,50 44,56" fill="#fff" stroke="#000" stroke-width="1.5"/>
+                  <rect x="44" y="1" width="12" height="12" fill="#fff"/>
+                  <text x="50" y="11" text-anchor="middle" font-size="11" font-weight="bold" font-family="Inter, sans-serif">N</text>
+                  <rect x="44" y="87" width="12" height="12" fill="#fff"/>
+                  <text x="50" y="97" text-anchor="middle" font-size="11" font-weight="bold" font-family="Inter, sans-serif">S</text>
+                  <rect x="87" y="44" width="12" height="12" fill="#fff"/>
+                  <text x="93" y="54" text-anchor="middle" font-size="11" font-weight="bold" font-family="Inter, sans-serif">E</text>
+                  <rect x="0" y="44" width="14" height="12" fill="#fff"/>
+                  <text x="7" y="54" text-anchor="middle" font-size="11" font-weight="bold" font-family="Inter, sans-serif">W</text>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Bloco 7: Legenda Dinâmica (nomes editáveis direto na lista) -->
+            <div class="stamp-box stamp-legend">
+              <div class="stamp-section-title">Legenda</div>
+              <ul id="out-planta-legend-list" class="stamp-legend-list"></ul>
+            </div>
+
+            <!-- Bloco 8: Mapa de Localização -->
+            <div class="stamp-box stamp-location">
+              <div class="stamp-location-header">
+                <span class="stamp-location-title">LOCALIZAÇÃO</span>
+                <span class="stamp-location-hint no-print-badge">Arraste para ajustar</span>
+              </div>
+              <div id="planta-inset-map" class="planta-inset-map" title="Arraste para ajustar o enquadramento do mapa de localização"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Modal: Ajuda Rápida para Usuários Leigos -->
+  <div id="modal-ajuda" class="modal">
+    <div class="modal-background" onclick="document.getElementById('modal-ajuda').classList.remove('is-active')"></div>
+    <div class="modal-card help-modal-card">
+      <header class="modal-card-head">
+        <p class="modal-card-title is-size-6 has-text-weight-semibold">Como usar o GeoPatrimônio SPU</p>
+        <button class="delete" aria-label="close" onclick="document.getElementById('modal-ajuda').classList.remove('is-active')"></button>
+      </header>
+      <section class="modal-card-body">
+        <div class="content is-small mb-0">
+          <p>Você não precisa saber mexer em programas de mapa (como QGIS) para usar esta ferramenta:</p>
+          <ol class="mb-0">
+            <li><strong>Envie o arquivo do lote:</strong> Clique em <em>Enviar .GPKG</em> ou <em>Enviar .SHP / .ZIP</em> (ou simplesmente arraste o arquivo para o painel direito).</li>
+            <li><strong>Confira o mapa e as áreas:</strong> O terreno aparecerá contornado em <strong>azul</strong>. Se houver parte dentro de terreno da União, ela será destacada em <strong>roxo</strong> com a área exata em m².</li>
+            <li><strong>Gere os documentos:</strong> Na parte inferior, baixe o <strong>Memorial Descritivo</strong> (<code>.docx</code>) ou abra a <strong>Planta / Mapa (A4)</strong> para editar o carimbo direto na folha e imprimir/salvar em PDF.</li>
+          </ol>
+        </div>
+      </section>
+      <footer class="modal-card-foot is-justify-content-flex-end">
+        <button type="button" class="button is-link is-small" onclick="document.getElementById('modal-ajuda').classList.remove('is-active')">Entendi</button>
+      </footer>
+    </div>
   </div>
 
-  <!-- BIBLIOTECAS JS (ORDEM RIGOROSA) -->
-<!-- 1. Bibliotecas do Leaflet e VectorGrid -->
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://unpkg.com/pbf@3.0.5/dist/pbf.js"></script>
-<script src="https://unpkg.com/leaflet.vectorgrid@1.3.0/dist/Leaflet.VectorGrid.bundled.js"></script>
+  <!-- Modal: Tabela de Atributos -->
+  <div id="modal-atributos" class="modal">
+    <div class="modal-background" onclick="fecharTabelaAtributos()"></div>
+    <div class="modal-card attr-modal-card">
+      <header class="modal-card-head">
+        <div class="modal-card-title is-size-6 has-text-weight-semibold">
+          Informações do Arquivo (Tabela de Dados)
+        </div>
+        <button class="delete" aria-label="close" onclick="fecharTabelaAtributos()"></button>
+      </header>
+      <section class="modal-card-body">
+        <div class="columns is-vcentered is-mobile mb-3">
+          <div class="column is-5">
+            <div class="select is-small is-fullwidth">
+              <select id="select-camada-atributos" onchange="renderizarTabelaAtributos()"></select>
+            </div>
+          </div>
+          <div class="column is-7">
+            <div class="control has-icons-left">
+              <input id="input-filtro-atributos" class="input is-small" type="text" placeholder="Pesquisar na tabela..." oninput="renderizarTabelaAtributos()">
+              <span class="icon is-small is-left">
+                <i class="fa-solid fa-magnifying-glass"></i>
+              </span>
+            </div>
+          </div>
+        </div>
 
-<!-- 2. SDK do Supabase e Utilitários -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+        <div class="attr-table-container">
+          <table class="table is-fullwidth is-hoverable is-narrow attr-table">
+            <thead id="thead-atributos"></thead>
+            <tbody id="tbody-atributos"></tbody>
+          </table>
+        </div>
+      </section>
+      <footer class="modal-card-foot is-justify-content-space-between">
+        <span id="txt-contagem-atributos" class="is-size-7">0 feições</span>
+        <div class="buttons">
+          <button type="button" class="button is-small" onclick="exportarAtributosCsv()">
+            <span class="icon is-small"><i class="fa-solid fa-download"></i></span>
+            <span>Baixar Planilha (.CSV)</span>
+          </button>
+          <button type="button" class="button is-small is-dark" onclick="fecharTabelaAtributos()">Fechar</button>
+        </div>
+      </footer>
+    </div>
+  </div>
 
-<!-- 3. Seu script principal sempre por ÚLTIMO (com versão forçada para evitar cache) -->
-<script src="app.js?v=15"></script>
+  <!-- Bibliotecas Geoespaciais e Documentais -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.11.0/proj4.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
+  <script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+  <script src="./app.js"></script>
 </body>
 </html>
